@@ -7,6 +7,7 @@ import {
   formatTime12,
   computeAvailableSlots,
 } from '../../services/storage';
+import { insertBooking } from '../../services/dbService';
 import { Calendar, Clock, Check, AlertCircle, X, CheckCircle2 } from 'lucide-react';
 
 export default function BookingSection({ db, onNewBooking }) {
@@ -51,7 +52,7 @@ export default function BookingSection({ db, onNewBooking }) {
     setFormData({ name: '', contact: '', topic: '', notes: '' });
   };
 
-  const handleSubmitBooking = (e) => {
+  const handleSubmitBooking = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.contact.trim() || !formData.topic.trim()) {
       alert('يرجى ملء جميع الحقول المطلوبة');
@@ -60,24 +61,30 @@ export default function BookingSection({ db, onNewBooking }) {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const newBookingObj = {
-        id: `bk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-        date: bookingModal.date,
-        time: bookingModal.time,
-        name: formData.name.trim(),
-        contact: formData.contact.trim(),
-        topic: formData.topic.trim(),
-        notes: formData.notes.trim(),
-        status: db.settings.autoConfirm ? 'confirmed' : 'pending',
-        createdAt: new Date().toISOString(),
-      };
+    const newBookingObj = {
+      id: `bk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      date: bookingModal.date,
+      time: bookingModal.time,
+      name: formData.name.trim(),
+      contact: formData.contact.trim(),
+      topic: formData.topic.trim(),
+      notes: formData.notes.trim(),
+      status: db.settings.autoConfirm ? 'confirmed' : 'pending',
+      createdAt: new Date().toISOString(),
+    };
 
+    try {
+      await insertBooking(newBookingObj);
       onNewBooking(newBookingObj);
-      setIsSubmitting(false);
       setBookingModal(null);
       setSuccessInfo(newBookingObj);
-    }, 400);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Booking failed:', err);
+      alert('تعذّر إتمام الحجز، حاول مرة أخرى: ' + (err?.message || 'خطأ غير معروف'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
