@@ -1,0 +1,59 @@
+// Local testing schema (SQLite) — used only when LOCAL_DB=sqlite.
+// Production uses prisma/schema.prisma (PostgreSQL).
+// Generate with: npx prisma generate --schema prisma/schema.local.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/local-client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Setting {
+  id                  String   @id @default("singleton")
+  slotMinutes         Int      @default(45)
+  windowDays          Int      @default(28)
+  minNoticeMin        Int      @default(120)
+  autoConfirm         Boolean  @default(true)
+  timezone            String   @default("Asia/Kuwait")
+  adminEmail          String?
+  adminPhone          String?
+  clientNotifications Boolean  @default(true)
+  updatedAt           DateTime @updatedAt
+}
+
+model WeeklyRule {
+  id        String @id @default(cuid())
+  dayOfWeek Int
+  startTime String
+  endTime   String
+}
+
+model Blackout {
+  id   String @id @default(cuid())
+  date String @unique
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  date      String
+  startTime String
+  name      String
+  contact   String
+  topic     String
+  notes     String?
+  status    String   @default("confirmed")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

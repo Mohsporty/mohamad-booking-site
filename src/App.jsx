@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Analytics } from '@vercel/analytics/react';
-import { loadDatabase, saveDatabase, computeAvailableSlots, formatDateISO } from './services/storage';
+import { api } from './services/api';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Public/Hero';
 import Services from './components/Public/Services';
@@ -14,24 +15,44 @@ import AdminDashboard from './components/Admin/AdminDashboard';
 import Footer from './components/Footer';
 
 export default function App() {
-  const [db, setDb] = useState(() => loadDatabase());
-  
   const [currentView, setCurrentView] = useState(() => {
     return window.location.hash.startsWith('#/admin') ? 'admin' : 'public';
   });
+  const [todaySlotsCount, setTodaySlotsCount] = useState(0);
+  const [config, setConfig] = useState({ slotMinutes: 45, windowDays: 28, timezone: 'Asia/Kuwait' });
 
   // Sync hash routing
   useEffect(() => {
     const handleHash = () => {
-      if (window.location.hash.startsWith('#/admin')) {
-        setCurrentView('admin');
-      } else {
-        setCurrentView('public');
-      }
+      if (window.location.hash.startsWith('#/admin')) setCurrentView('admin');
+      else setCurrentView('public');
     };
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
+
+  const refreshToday = useCallback(async () => {
+    try {
+      const cfg = await api.getConfig();
+      setConfig(cfg);
+      const { today } = await api.getToday();
+      const { slots } = await api.getAvailability(today);
+      setTodaySlotsCount(slots.length);
+    } catch {
+      /* keep defaults if server unreachable */
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshToday();
+    const onFocus = () => refreshToday();
+    window.addEventListener('focus', onFocus);
+    const id = setInterval(refreshToday, 60000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      clearInterval(id);
+    };
+  }, [refreshToday]);
 
   const handleSetView = (view) => {
     setCurrentView(view);
@@ -43,34 +64,17 @@ export default function App() {
     }
   };
 
-  const handleUpdateDB = (updatedDB) => {
-    setDb(updatedDB);
-    saveDatabase(updatedDB);
-  };
-
-  const handleNewBooking = (newBooking) => {
-    const updated = {
-      ...db,
-      bookings: [newBooking, ...db.bookings],
-    };
-    handleUpdateDB(updated);
-  };
-
-  const todayStr = formatDateISO(new Date());
-  const todaySlots = computeAvailableSlots(todayStr, db);
-
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-50 flex flex-col font-sans transition-colors duration-200">
-        
-        {/* Navigation */}
+      <LanguageProvider>
+        <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-50 flex flex-col font-sans transition-colors duration-200">
+
         <Navbar
           currentView={currentView}
           setCurrentView={handleSetView}
-          todaySlotsCount={todaySlots.length}
+          todaySlotsCount={todaySlotsCount}
         />
 
-        {/* Main Content Area */}
         <main className="flex-1">
           {currentView === 'public' ? (
             <>
@@ -83,31 +87,25 @@ export default function App() {
                   const el = document.getElementById('services');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }}
-                todaySlotsCount={todaySlots.length}
+                todaySlotsCount={todaySlotsCount}
               />
               <Services />
               <Skills />
               <Journey />
-              <BookingSection db={db} onNewBooking={handleNewBooking} />
+              <BookingSection config={config} onBooked={refreshToday} />
               <FAQ />
             </>
           ) : (
-            <AdminDashboard
-              db={db}
-              onUpdateDB={handleUpdateDB}
-              onBackToPublic={() => handleSetView('public')}
-            />
+            <AdminDashboard onBackToPublic={() => handleSetView('public')} />
           )}
         </main>
 
-        {/* Footer */}
         <Footer onAdminClick={() => handleSetView('admin')} />
 
-        {/* Vercel Speed Insights & Web Analytics */}
         <SpeedInsights />
         <Analytics />
-
-      </div>
+        </div>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

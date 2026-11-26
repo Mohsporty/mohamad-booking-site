@@ -1,6 +1,25 @@
 # منصة استشارات م. محمد + لوحة تحليلات البيانات وإدارة المواعيد
 
-تطبيق ويب تفاعلي متكامل مبني باستخدام **React 18 + Vite + Tailwind CSS + Apache ECharts** مخصص للمهندس محمد (Solutions Architect Manager).
+تطبيق ويب تفاعلي متكامل مبني باستخدام **React 18 + Vite + Tailwind CSS + Apache ECharts** للواجهة، و**Express + Prisma + PostgreSQL** للخادم (API) مخصص للمهندس محمد (Solutions Architect Manager).
+
+> **التحديث الرئيسي:** أصبح الحجز حقيقياً ومتعدد الأجهزة — جميع الحجوزات تُحفظ في قاعدة بيانات PostgreSQL على الخادم وتظهر فوراً في لوحة الإدارة، مع منع تعارض المواعيد خادمياً (Server-Authoritative) وإشعارات بريد وSMS.
+
+---
+
+## 🏗️ البنية المعمارية (Architecture)
+
+```
+[المتصفح/العميل] --حجز/أوقات متاحة--> [Express API] --Prisma--> [PostgreSQL]
+[المتصفح/الإدارة] --دخول/إدارة------->      |          |
+                                          |--Resend (بريد)
+                                          |--Twilio (SMS)
+[الواجهة Vite على Vercel]  (تتحدث مع الـ API عبر VITE_API_URL)
+```
+
+- **الواجهة (Frontend):** `src/` — React + Vite + Tailwind + ECharts.
+- **الخادم (Backend):** `server/` — Express + Prisma + PostgreSQL.
+- **التزامن:** Polling (تحديث كل ~30 ثانية + عند تركيز النافذة) + منع التعارض عبر قيد Unique جزئي + Transaction.
+- **المنطقة الزمنية:** `Asia/Kuwait`固定 في الخادم (Luxon) لإزالة أخطاء التوقيت.
 
 ---
 
@@ -55,18 +74,40 @@
 
 ## 🚀 التشغيل والتطوير المحلي
 
+### المتطلبات
+- Node.js 20+ و Docker (لتشغيل PostgreSQL محلياً).
+
+### 1) تشغيل الخادم (Server)
 ```bash
-# تثبيت الاعتماديات
+cd server
+cp .env.example .env        # عدّل القيم (ADMIN_EMAIL/ADMIN_PASSWORD/JWT_SECRET...)
+docker compose up -d        # تشغيل PostgreSQL محلياً
 npm install
+npx prisma generate
+npx prisma migrate deploy   # تطبيق مخطط قاعدة البيانات
+npm run seed                # إنشاء المدير الأول + الإعدادات الافتراضية
+npm run dev                 # تشغيل الـ API على http://localhost:4000
+```
 
-# تشغيل بيئة التطوير
-npm run dev
+### 2) تشغيل الواجهة (Frontend)
+```bash
+# من جذر المشروع
+cp .env.example .env        # اضبط VITE_API_URL إن لزم
+npm install
+npm run dev                 # Vite على http://localhost:3000
+```
 
-# بناء النسخة الإنتاجية
-npm run build
+### البناء والنشر
+```bash
+npm run build               # بناء الواجهة إلى dist/
+npm run preview             # معاينة نسخة الإنتاج
+```
 
-# معاينة النسخة الإنتاجية المبنية
-npm run preview
+### اختبارات الخادم
+```bash
+cd server
+npm test                    # Vitest (محرك الأوقات المتاحة)
+npm run lint                # ESLint
 ```
 
 > **ملاحظة**: تم حفظ الملف الأصلي القديم كنسخة احتياطية باسم `index.legacy.html`.

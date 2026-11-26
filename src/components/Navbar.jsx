@@ -1,14 +1,16 @@
 import React from 'react';
 import { useTheme } from '../context/ThemeContext';
-import { Sun, Moon, LayoutDashboard, Calendar, Sparkles } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { Sun, Moon, LayoutDashboard, Calendar, Globe } from 'lucide-react';
 
 export default function Navbar({ currentView, setCurrentView, todaySlotsCount }) {
   const { isDark, toggleTheme } = useTheme();
+  const { t, c, lang, toggleLang } = useLanguage();
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-[#070c16]/85 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors">
       <div className="max-w-[1500px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        
+
         {/* Brand */}
         <div className="flex items-center gap-6">
           <button
@@ -25,17 +27,17 @@ export default function Navbar({ currentView, setCurrentView, todaySlotsCount })
                   Solutions Architect Manager
                 </span>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">منصة الاستشارات المعمارية والتحليلات</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{c.nav.brandSubtitle}</p>
             </div>
           </button>
 
           {/* Public Nav anchors */}
           {currentView === 'public' && (
             <nav className="hidden md:flex items-center gap-5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              <a href="#services" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">الخدمات</a>
-              <a href="#skills" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">الخبرات</a>
-              <a href="#journey" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">المسيرة</a>
-              <a href="#booking" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">حجز موعد</a>
+              <a href="#services" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">{t('nav.services')}</a>
+              <a href="#skills" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">{t('nav.skills')}</a>
+              <a href="#journey" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">{t('nav.journey')}</a>
+              <a href="#booking" className="hover:text-teal-600 dark:hover:text-teal-400 transition-colors">{t('nav.booking')}</a>
             </nav>
           )}
         </div>
@@ -46,9 +48,19 @@ export default function Navbar({ currentView, setCurrentView, todaySlotsCount })
           <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono-data border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0c0c0f]">
             <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
             <span className="text-zinc-600 dark:text-zinc-400">
-              متاح اليوم: <b className="text-teal-600 dark:text-teal-400">{todaySlotsCount} فترات</b>
+              {t('nav.availableToday')} <b className="text-teal-600 dark:text-teal-400">{todaySlotsCount} {c.common.periods}</b>
             </span>
           </div>
+
+          {/* Language toggle */}
+          <button
+            onClick={toggleLang}
+            aria-label="Switch language / تبديل اللغة"
+            title={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+            className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-400 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors bg-white dark:bg-[#0c0c0f]"
+          >
+            <Globe className="w-4 h-4" />
+          </button>
 
           {/* View Toggle Button */}
           {currentView === 'public' ? (
@@ -57,7 +69,7 @@ export default function Navbar({ currentView, setCurrentView, todaySlotsCount })
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white shadow-sm transition-all"
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>لوحة التحليلات والإدارة</span>
+              <span className="hidden sm:inline">{t('nav.adminBtn')}</span>
             </button>
           ) : (
             <button
@@ -65,14 +77,14 @@ export default function Navbar({ currentView, setCurrentView, todaySlotsCount })
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0c0c0f] text-zinc-700 dark:text-zinc-200 hover:border-teal-500 transition-all"
             >
               <Calendar className="w-3.5 h-3.5 text-teal-500" />
-              <span>عرض صفحة الحجز</span>
+              <span className="hidden sm:inline">{t('nav.publicViewBtn')}</span>
             </button>
           )}
 
           {/* Theme Toggle Button */}
           <button
             onClick={toggleTheme}
-            aria-label="تبديل المظهر"
+            aria-label={t('nav.toggleTheme')}
             className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-400 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors bg-white dark:bg-[#0c0c0f]"
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-700" />}

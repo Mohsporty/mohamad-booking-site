@@ -1,0 +1,62 @@
+// Prisma schema for the Mohamad booking platform
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Singleton settings row (id is always "singleton")
+model Setting {
+  id                    String   @id @default("singleton")
+  slotMinutes           Int      @default(45)
+  windowDays            Int      @default(28)
+  minNoticeMin          Int      @default(120)
+  autoConfirm           Boolean  @default(true)
+  timezone              String   @default("Asia/Kuwait")
+  adminEmail            String?
+  adminPhone            String?
+  clientNotifications   Boolean  @default(true)
+  updatedAt             DateTime @updatedAt
+}
+
+// One row per enabled weekly work range (dayOfWeek: 0=Sunday .. 6=Saturday)
+model WeeklyRule {
+  id        String @id @default(cuid())
+  dayOfWeek Int
+  startTime String // "HH:mm"
+  endTime   String // "HH:mm"
+}
+
+model Blackout {
+  id   String @id @default(cuid())
+  date String @unique // "YYYY-MM-DD"
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  date      String // "YYYY-MM-DD"
+  startTime String // "HH:mm"
+  name      String
+  contact   String
+  topic     String
+  notes     String?
+  status    String   @default("confirmed") // confirmed | pending | cancelled
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // NOTE: double-booking is prevented by a partial unique index added in the
+  // migration SQL: UNIQUE(date, startTime) WHERE status <> 'cancelled'.
+}

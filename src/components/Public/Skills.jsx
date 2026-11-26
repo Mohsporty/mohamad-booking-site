@@ -1,49 +1,32 @@
 import React from 'react';
-import { Code2, Cpu, Database, CloudCog, ShieldCheck, GitBranch } from 'lucide-react';
+import { Cpu, Database, CloudCog, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
+
+const ICONS = [CloudCog, Cpu, Database, ShieldCheck];
 
 export default function Skills() {
-  const skillCategories = [
-    {
-      category: 'الحوسبة السحابية والبنية التحتية',
-      icon: CloudCog,
-      skills: ['AWS (EKS, Lambda, RDS, IAM)', 'Microsoft Azure', 'Google Cloud Platform', 'Terraform (IaC)', 'Kubernetes & Docker', 'Multi-Region High Availability'],
-    },
-    {
-      category: 'الأنماط المعمارية والتكامل',
-      icon: Cpu,
-      skills: ['Microservices Architecture', 'Event-Driven Architecture (EDA)', 'Apache Kafka & RabbitMQ', 'RESTful & GraphQL API Design', 'CQRS & Event Sourcing', 'Domain-Driven Design (DDD)'],
-    },
-    {
-      category: 'البيانات والأداء',
-      icon: Database,
-      skills: ['Distributed Databases (PostgreSQL, MongoDB)', 'Redis Distributed Caching', 'Data Lakehouse Architecture', 'BigQuery Analytics', 'Query Optimization', 'Disaster Recovery (RTO/RPO)'],
-    },
-    {
-      category: 'الأمن، الحوكمة والأطر المؤسسية',
-      icon: ShieldCheck,
-      skills: ['TOGAF Framework', 'Zero Trust Architecture', 'PCI-DSS & ISO 27001 Compliance', 'Cloud Security Posture (CSPM)', 'FinOps Cloud Cost Optimization', 'Disaster Recovery Planning'],
-    },
-  ];
+  const { c } = useLanguage();
+  const s = c.skills;
 
   return (
     <section id="skills" className="py-16 border-t border-zinc-200/60 dark:border-zinc-800/60">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        
+
         <div className="max-w-2xl mb-12">
           <span className="text-xs font-mono-data font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider block mb-2">
-            الخبرات والأدوات
+            {s.eyebrow}
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-zinc-50 mb-3">
-            المنظومة التقنية والمعمارية
+            {s.title}
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            التقنيات والأطر المعمارية المعتمدة التي أستخدمها في تصميم وتوجيه المشاريع المعقدة.
+            {s.subtitle}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {skillCategories.map((cat, idx) => {
-            const Icon = cat.icon;
+          {s.categories.map((cat, idx) => {
+            const Icon = ICONS[idx % ICONS.length];
             return (
               <div
                 key={idx}

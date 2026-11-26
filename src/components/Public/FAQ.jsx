@@ -1,50 +1,30 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export default function FAQ() {
+  const { c } = useLanguage();
+  const s = c.faq;
   const [openIdx, setOpenIdx] = useState(0);
-
-  const faqs = [
-    {
-      q: 'كم تبلغ مدة الجلسة الاستشارية وماذا تشمل؟',
-      a: 'المدة الافتراضية للجلسة 45 دقيقة مركزة، ويمكن ضبطها حتى 90 دقيقة. تشمل مناقشة التحدي التقني أو المعماري، تحليل الخيارات والبدائل، وتقديم توصيات عملية واضحة قابلة للتنفيذ مباشرة.',
-    },
-    {
-      q: 'هل الحجز فوري ومؤكد؟',
-      a: 'نعم، النظام يقوم بفحص الأوقات المتاحة وحجز الفترة فورياً لمنع أي تعارض. تظهر الجلسة فوراً في جدول الأعمال مع إشعار بالموعد.',
-    },
-    {
-      q: 'هل الجلسات مشمولة باتفاقيات السرية وعدم الإفصاح (NDA)؟',
-      a: 'نعم بالتأكيد. جميع التفاصيل التقنية، والمعمارية، والبيانات الخاصة بالأنظمة والمؤسسات تعامل بسرية تامة واحترافية مطلقة.',
-    },
-    {
-      q: 'ماذا لو احتجت موعداً خارج الساعات المتاحة بالجدول؟',
-      a: 'يمكنك التواصل المباشر عبر وسائل الاتصال المذكورة، وسنعمل على التنسيق لموعد استثنائي يلائم جدول أعمال الطرفين.',
-    },
-    {
-      q: 'هل يمكن إلغاء أو إعادة جدولة الموعد؟',
-      a: 'نعم، بإمكانك مراسلتي قبل الموعد بوقت كافٍ لتعديل التاريخ أو إلغائه لإتاحة الفترة للمستفيدين الآخرين.',
-    },
-  ];
 
   return (
     <section id="faq" className="py-16 border-t border-zinc-200/60 dark:border-zinc-800/60">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        
+
         <div className="max-w-2xl mb-12">
           <span className="text-xs font-mono-data font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider block mb-2">
-            الأسئلة الشائعة
+            {s.eyebrow}
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-zinc-50 mb-3">
-            إجابات على الأسئلة الأكثر تكراراً
+            {s.title}
           </h2>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            كل ما تحتاج معرفته قبل حجز جلستك المعمارية الاستشارية.
+            {s.subtitle}
           </p>
         </div>
 
         <div className="max-w-3xl space-y-3">
-          {faqs.map((faq, idx) => {
+          {s.items.map((faq, idx) => {
             const isOpen = openIdx === idx;
             return (
               <div
